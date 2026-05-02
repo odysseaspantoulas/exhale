@@ -1,0 +1,482 @@
+/* ============================================================
+   EXHALE v3 — A meditative passage rotation
+   Inspired by Braun design language
+   ============================================================ */
+
+/* Fonts -------------------------------------------------------- */
+@font-face {
+  font-family: 'Helvetica';
+  src: url('fonts/Helvetica-Light.woff2') format('woff2');
+  font-weight: 300; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Helvetica';
+  src: url('fonts/Helvetica-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Helvetica';
+  src: url('fonts/Helvetica-Bold.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+
+/* Themes ------------------------------------------------------ */
+:root {
+  /* Light theme (default) — matches mockup */
+  --bg:        #F4F1EC;
+  --ink:       #2B2B2B;
+  --ink-soft:  #414141;
+  --grey:      #8F8F8F;          /* UI chrome: knobs, icons, credit text */
+  --grey-soft: #C4C0BA;          /* Lighter: unread karaoke text only */
+  --track:     #BFBCB6;
+}
+
+[data-theme="dark"] {
+  /* Dark theme — Braun warm graphite */
+  --bg:        #1F1E1B;
+  --ink:       #E8E5DF;
+  --ink-soft:  #C8C5BF;
+  --grey:      #6E6C68;          /* UI chrome */
+  --grey-soft: #4A4844;          /* Unread karaoke text */
+  --track:     #34322E;
+}
+
+/* Smooth theme transitions */
+html, body, .knob, .toggle__track, .control__icon svg {
+  transition: background-color 320ms ease, color 320ms ease, border-color 320ms ease;
+}
+
+/* Design tokens ------------------------------------------------ */
+:root {
+  /* Typography — mobile floors raised so text is readable on phones */
+  --type-passage:      clamp(1.5rem, 2.4vw + 0.7rem, 2.15rem);
+  --type-passage-lh:   1.32;
+  --type-logo:         clamp(0.78rem, 0.5vw + 0.6rem, 0.85rem);
+  --type-caption:      clamp(1.2rem, 1.4vw + 0.6rem, 1.55rem);
+  --type-meta:         clamp(0.74rem, 0.4vw + 0.55rem, 0.78rem);
+
+  /* Controls — desktop defaults; mobile media query bumps for touch */
+  --knob-size:         clamp(14px, 1.4vw, 18px);
+  --track-length:      clamp(46px, 5.5vw, 70px);
+  --track-thickness:   3px;
+  --icon-size:         clamp(18px, 1.8vw, 22px);
+  --control-gap:       clamp(28px, 3.5vw, 44px);
+  --row-gap:           14px;     /* between knob row and icon row */
+
+  /* Press effect */
+  --press-scale:       0.72;
+
+  /* Layout */
+  --stage-max:         min(640px, 86vw);
+  --port-height:       clamp(360px, 60vh, 580px);
+}
+
+/* Base --------------------------------------------------------- */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Helvetica', 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* Prevent the long-press magnifier and double-tap zoom on controls */
+.knob, .control__icon, .footer__credit a {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Masthead ----------------------------------------------------- */
+.masthead {
+  text-align: center;
+  padding: clamp(20px, 3.5vh, 36px) 16px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 2.2vh, 22px);
+}
+
+.masthead__logo {
+  margin: 0;
+  font-size: var(--type-logo);
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+}
+
+/* Control bar -------------------------------------------------- */
+.controls {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--control-gap);
+}
+
+/* Each control is a vertical stack: knob row on top, icon row below.
+   Both rows are fixed height so nothing shifts when knobs move/shrink. */
+.control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--row-gap);
+}
+
+/* Single-button control (Copy, Dice) -------------------------- */
+.control--button .knob-slot {
+  /* Slot is exactly knob-size; knob lives inside it perfectly centered. */
+  width: var(--knob-size);
+  height: var(--knob-size);
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+/* Toggle control (Read/See, Light/Dark) ----------------------- */
+.control--toggle .toggle {
+  position: relative;
+  width: var(--track-length);
+  height: var(--knob-size);     /* row height = knob diameter for alignment */
+  display: flex;
+  align-items: center;
+}
+
+.toggle__track {
+  position: absolute;
+  left: 0; right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: var(--track-thickness);
+  background: var(--grey);
+  border-radius: 999px;
+}
+
+/* Toggle icons row sits exactly under the toggle, aligned with track ends */
+.control--toggle .toggle__icons {
+  width: var(--track-length);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Icons ------------------------------------------------------- */
+.control__icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  display: grid;
+  place-items: center;
+  color: var(--grey);
+}
+.control__icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Knob (the universal pressable circle) ----------------------- */
+.knob {
+  width: var(--knob-size);
+  height: var(--knob-size);
+  border: none;
+  border-radius: 50%;
+  background: var(--grey);
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+  transition:
+    background-color 120ms ease-out,
+    transform 140ms cubic-bezier(0.5, 1.5, 0.5, 1),
+    left 280ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* Flat: no inset shadows in either theme */
+  will-change: transform, background-color, left;
+}
+
+/* Toggle-knob: positioned along its track */
+.knob--toggle {
+  position: absolute;
+  left: 0;                      /* default = left side */
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+/* Toggle states: knob slides to the other side */
+.control--toggle[data-state="see"]  .knob--toggle,
+.control--toggle[data-state="dark"] .knob--toggle {
+  left: calc(var(--track-length) - var(--knob-size));
+}
+
+/* Active icon coloring (the side the slider is on becomes "active") */
+.control--toggle[data-state="read"]  [data-side="left"]  { color: var(--ink); }
+.control--toggle[data-state="see"]   [data-side="right"] { color: var(--ink); }
+.control--toggle[data-state="light"] [data-side="left"]  { color: var(--ink); }
+.control--toggle[data-state="dark"]  [data-side="right"] { color: var(--ink); }
+
+.knob:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* Pressed (mechanical click) */
+.knob--pressed {
+  background: var(--ink);
+  transform: translateY(-50%) scale(var(--press-scale));
+  transition:
+    background-color 80ms ease-out,
+    transform 90ms cubic-bezier(0.4, 0.0, 0.2, 1),
+    left 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Non-toggle knobs don't have a translateY in their default state */
+.control--button .knob--pressed {
+  transform: scale(var(--press-scale));
+}
+
+/* Disabled state */
+.knob--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Stage (main content area) ----------------------------------- */
+.stage {
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 4vh, 48px) 24px;
+}
+
+/* Port: fixed-height area for either passage or artwork.
+   Children are absolutely positioned so neither one's intrinsic size
+   can affect the port's dimensions. The footer is anchored
+   regardless of image load timing. */
+.port {
+  position: relative;
+  width: 100%;
+  max-width: var(--stage-max);
+  height: var(--port-height);
+}
+
+.port > * {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* Passage ------------------------------------------------------ */
+.passage {
+  width: 100%;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.passage--hidden {
+  display: none;
+}
+
+.passage__text,
+.passage__attribution {
+  margin: 0;
+  font-size: var(--type-passage);
+  line-height: var(--type-passage-lh);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+
+.passage__text .word,
+.passage__attribution .word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.passage__text .char,
+.passage__attribution .char {
+  display: inline-block;
+  color: var(--grey-soft);
+  transition: color 0.85s ease-out;
+}
+.passage__text .char--read,
+.passage__attribution .char--read {
+  color: var(--ink);
+}
+
+.passage__attribution { margin-top: 0; }
+
+/* Initial fade-in */
+.passage--fade {
+  opacity: 0;
+  animation: passage-fade-in 1.2s ease 0.2s forwards;
+}
+@keyframes passage-fade-in { to { opacity: 1; } }
+
+/* Artwork view ------------------------------------------------- */
+.artwork {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2vh, 24px);
+  width: 100%;
+  height: 100%;
+  /* override the .port > * place-items so flex column works */
+  place-items: stretch;
+}
+
+.artwork--visible {
+  display: flex;
+  animation: artwork-fade-in 0.4s ease forwards;
+}
+
+@keyframes artwork-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.artwork__image {
+  display: block;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(100% - 90px);    /* leave room for two-line caption */
+  object-fit: contain;
+  background: transparent;
+  align-self: center;
+}
+
+.artwork__caption {
+  margin: 0;
+  font-size: var(--type-caption);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1.28;
+  text-align: center;
+  flex: 0 0 auto;
+}
+
+/* Title and artist each get their own line — keeps the caption rhythm
+   consistent regardless of how long the title runs. */
+.artwork__title,
+.artwork__artist {
+  display: block;
+}
+.artwork__title  { color: var(--ink-soft); }
+.artwork__artist { color: var(--grey); }
+
+/* Footer ------------------------------------------------------- */
+.footer {
+  text-align: center;
+  padding: 16px 16px clamp(20px, 3.5vh, 36px);
+  /* Respect iOS safe area on phones with home indicator */
+  padding-bottom: max(clamp(20px, 3.5vh, 36px), env(safe-area-inset-bottom));
+}
+
+.footer__credit {
+  display: inline-block;        /* let it size to its own text, no extra hit area */
+  font-size: var(--type-meta);
+  font-weight: 400;
+  color: var(--grey);
+  letter-spacing: 0.13em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.footer__credit:hover,
+.footer__credit:focus-visible {
+  color: var(--ink);
+  outline: none;
+}
+
+/* Mobile ------------------------------------------------------ */
+/* On phones we bump type up for readability and make controls
+   bigger for touch (44px touch target minimum from Apple HIG). */
+@media (max-width: 700px) {
+  :root {
+    /* Bigger type, especially passage text — was bottoming out around 23px */
+    --type-passage:    clamp(1.55rem, 4.2vw, 2rem);
+    --type-passage-lh: 1.34;
+    --type-logo:       0.82rem;
+    --type-caption:    clamp(1.2rem, 3.5vw, 1.45rem);
+    --type-meta:       0.78rem;
+
+    /* Bigger touch-friendly controls: knob/icons up, track wider */
+    --knob-size:       22px;
+    --track-length:    72px;
+    --track-thickness: 3px;
+    --icon-size:       24px;
+    --control-gap:     34px;
+    --row-gap:         16px;
+
+    /* Port keeps a sensible aspect on phone screens */
+    --port-height:     clamp(360px, 58vh, 520px);
+    --stage-max:       92vw;
+  }
+
+  /* Touch targets — even though the visual knob is 22px, give each
+     pressable knob/icon a larger invisible hit area so taps land easily. */
+  .knob::before {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+  }
+
+  /* Slightly more room around stage on mobile */
+  .stage { padding: 20px 18px; }
+
+  /* Tighter masthead — the controls are bigger so we don't need much gap */
+  .masthead {
+    padding: 22px 16px 0;
+    gap: 18px;
+  }
+
+  /* Footer credit can wrap less awkwardly with a tighter letter-spacing */
+  .footer__credit { letter-spacing: 0.11em; }
+
+  /* Artwork caption: keep title + artist on one line if possible,
+     otherwise allow wrap. Slightly smaller line height. */
+  .artwork__caption {
+    line-height: 1.3;
+    padding: 0 8px;
+  }
+}
+
+/* Very small phones (iPhone SE etc.) — tighten further */
+@media (max-width: 380px) {
+  :root {
+    --type-passage:    clamp(1.4rem, 4.8vw, 1.65rem);
+    --control-gap:     28px;
+    --track-length:    64px;
+  }
+}
+
+/* Reduced-motion --------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .passage__text .char,
+  .passage__attribution .char,
+  .passage,
+  .artwork,
+  .knob {
+    transition: none !important;
+    animation: none !important;
+  }
+  .passage { opacity: 1; }
+  .passage__text .char,
+  .passage__attribution .char {
+    color: var(--ink);
+  }
+}

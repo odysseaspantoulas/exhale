@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1F1E1B" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>EXHALE</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Header: logo + control bar -->
+  <header class="masthead">
+    <h1 class="masthead__logo">EXHALE</h1>
+
+    <nav class="controls" aria-label="Controls">
+
+      <!-- Copy / Download: standalone button (icon swaps based on mode) -->
+      <div class="control control--button">
+        <div class="knob-slot">
+          <button class="knob" id="btn-action" aria-label="Copy passage" type="button"></button>
+        </div>
+        <div class="control__icon" id="action-icon">
+          <!-- copy icon (default) -->
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M14.375 5.625H3.125V16.875H14.375V5.625Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M5.625 3.125H16.875V14.375" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Read / See toggle -->
+      <div class="control control--toggle" id="toggle-mode" data-state="read">
+        <div class="toggle">
+          <div class="toggle__track"></div>
+          <button class="knob knob--toggle" id="knob-mode" aria-label="Switch between reading and viewing" type="button" role="switch" aria-checked="false"></button>
+        </div>
+        <div class="toggle__icons">
+          <span class="control__icon" data-side="left" aria-hidden="true">
+            <!-- read icon -->
+            <svg viewBox="0 0 20 20">
+              <path d="M16 4H4M16 8H4M16 12H4M16 16H4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+          </span>
+          <span class="control__icon" data-side="right" aria-hidden="true">
+            <!-- see (eye) icon -->
+            <svg viewBox="0 0 20 20">
+              <path d="M10 4.375C3.75 4.375 1.25 10 1.25 10C1.25 10 3.75 15.625 10 15.625C16.25 15.625 18.75 10 18.75 10C18.75 10 16.25 4.375 10 4.375Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <path d="M10 13.125C11.7259 13.125 13.125 11.7259 13.125 10C13.125 8.27411 11.7259 6.875 10 6.875C8.27411 6.875 6.875 8.27411 6.875 10C6.875 11.7259 8.27411 13.125 10 13.125Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+          </span>
+        </div>
+      </div>
+
+      <!-- Light / Dark toggle -->
+      <div class="control control--toggle" id="toggle-theme" data-state="light">
+        <div class="toggle">
+          <div class="toggle__track"></div>
+          <button class="knob knob--toggle" id="knob-theme" aria-label="Toggle dark mode" type="button" role="switch" aria-checked="false"></button>
+        </div>
+        <div class="toggle__icons">
+          <span class="control__icon" data-side="left" aria-hidden="true">
+            <!-- sun icon -->
+            <svg viewBox="0 0 20 20">
+              <path d="M10 3.125V1.25M5 5L3.75 3.75M5 15L3.75 16.25M15 5L16.25 3.75M15 15L16.25 16.25M3.125 10H1.25M10 16.875V18.75M16.875 10H18.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <circle cx="10" cy="10" r="4.375" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            </svg>
+          </span>
+          <span class="control__icon" data-side="right" aria-hidden="true">
+            <!-- moon icon -->
+            <svg viewBox="0 0 20 20">
+              <path d="M8.44657 2.19531C8.05366 3.49536 8.02079 4.87765 8.35146 6.19491C8.68214 7.51217 9.36397 8.71504 10.3243 9.67538C11.2846 10.6357 12.4875 11.3176 13.8048 11.6482C15.122 11.9789 16.5043 11.946 17.8044 11.5531C17.4275 12.7923 16.7361 13.9128 15.7975 14.8054C14.8589 15.6981 13.7052 16.3324 12.4486 16.6467C11.1921 16.9609 9.87553 16.9444 8.62725 16.5987C7.37897 16.2531 6.24149 15.59 5.32561 14.6741C4.40972 13.7582 3.74664 12.6207 3.40095 11.3724C3.05526 10.1242 3.03874 8.80763 3.35301 7.55107C3.66728 6.29451 4.30162 5.14076 5.19424 4.20219C6.08687 3.26361 7.20735 2.57221 8.44657 2.19531Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+          </span>
+        </div>
+      </div>
+
+      <!-- Dice: standalone button -->
+      <div class="control control--button">
+        <div class="knob-slot">
+          <button class="knob" id="btn-dice" aria-label="Roll the dice for new content" type="button"></button>
+        </div>
+        <div class="control__icon" id="dice-face">
+          <!-- dice face SVG injected by JS -->
+        </div>
+      </div>
+
+    </nav>
+  </header>
+
+  <!-- Main: passage view OR artwork view (fixed-height port) -->
+  <main class="stage">
+    <div class="port" id="port">
+
+      <article class="passage" id="passage">
+        <p class="passage__text" id="passage-text"></p>
+        <p class="passage__attribution" id="passage-attribution"></p>
+      </article>
+
+      <section class="artwork" id="artwork" aria-hidden="true">
+        <img class="artwork__image" id="artwork-image" alt="">
+        <p class="artwork__caption">
+          <span class="artwork__title" id="artwork-title"></span>
+          <span class="artwork__artist" id="artwork-artist"></span>
+        </p>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer: one big clickable credit -->
+  <footer class="footer">
+    <a class="footer__credit" href="https://odysseaspantoulas.com/" target="_blank" rel="noopener noreferrer">
+      CREATED BY ODYSSEAS PANTOULAS
+    </a>
+  </footer>
+
+  <script src="passages.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
